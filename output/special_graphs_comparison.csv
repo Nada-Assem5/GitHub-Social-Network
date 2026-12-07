@@ -1,0 +1,7 @@
+"Graph","Nodes","Edges","Average_Degree","Density","Connected"
+"Complete",6,15,5,1,TRUE
+"Star",6,5,1.66666666666667,0.333333333333333,TRUE
+"Ring",6,6,2,0.4,TRUE
+"Path",6,5,1.66666666666667,0.333333333333333,TRUE
+"Empty",6,0,0,0,FALSE
+"Bipartite",6,9,3,0.6,TRUE

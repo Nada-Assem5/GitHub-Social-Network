@@ -1,6 +1,25 @@
 library(igraph)
 library(Matrix)
 
+# Ensure working directory is the project root so relative paths resolve properly
+if (!file.exists("git_web_ml/musae_git_edges.csv") && file.exists("../git_web_ml/musae_git_edges.csv")) {
+  setwd("..")
+}
+
+# Create output directory if it does not already exist
+output_dir <- "output"
+if (!dir.exists(output_dir)) {
+  dir.create(output_dir, recursive = TRUE)
+}
+
+# Helper to safely save base, igraph, and lattice/Matrix plots as PNG files inside output/
+save_png <- function(filename, plot_fn, width = 1000, height = 750, res = 120) {
+  out_path <- file.path(output_dir, filename)
+  png(filename = out_path, width = width, height = height, res = res)
+  on.exit(dev.off(), add = TRUE)
+  plot_fn()
+}
+
 #Import dataset
 edge_data <- read.csv("git_web_ml/musae_git_edges.csv")
 
@@ -30,15 +49,67 @@ max(node_degree)
 median(node_degree)
 summary(node_degree)
 
-#Degree distribution
-hist(
-  node_degree,
-  breaks = 50,
-  col = "steelblue",
-  main = "GitHub Network Degree Distribution",
-  xlab = "Node Degree",
-  ylab = "Number of Developers"
+degree_quantiles <- as.numeric(quantile(node_degree, probs = c(0, 0.25, 0.5, 0.75, 1)))
+network_degree_summary <- data.frame(
+  Metric = c(
+    "Total_Nodes",
+    "Total_Edges",
+    "Is_Directed",
+    "Is_Connected",
+    "Min_Degree",
+    "Q1_Degree",
+    "Median_Degree",
+    "Mean_Degree",
+    "Q3_Degree",
+    "Max_Degree",
+    "SD_Degree"
+  ),
+  Value = c(
+    as.character(vcount(g)),
+    as.character(ecount(g)),
+    as.character(is_directed(g)),
+    as.character(is_connected(g)),
+    as.character(degree_quantiles[1]),
+    as.character(degree_quantiles[2]),
+    as.character(degree_quantiles[3]),
+    as.character(average_degree),
+    as.character(degree_quantiles[4]),
+    as.character(degree_quantiles[5]),
+    as.character(sd(node_degree))
+  ),
+  Unit = c(
+    "nodes",
+    "edges",
+    "logical",
+    "logical",
+    "edges_per_node",
+    "edges_per_node",
+    "edges_per_node",
+    "edges_per_node",
+    "edges_per_node",
+    "edges_per_node",
+    "edges_per_node"
+  ),
+  stringsAsFactors = FALSE
 )
+
+write.csv(
+  network_degree_summary,
+  file.path(output_dir, "network_degree_summary.csv"),
+  row.names = FALSE
+)
+
+#Degree distribution
+save_png("degree_histogram.png", function() {
+  hist(
+    node_degree,
+    breaks = 50,
+    col = "steelblue",
+    main = "GitHub Network Degree Distribution",
+    xlab = "Node Degree",
+    ylab = "Number of Developers"
+  )
+})
 
 #Special Graphs — Theoretical Examples
 
@@ -54,16 +125,18 @@ empty_g <- make_empty_graph(6, directed = FALSE) # Empty graph
 
 bipartite_g <- make_full_bipartite_graph(3, 3) # Complete bipartite graph
 
-par(mfrow = c(2, 3))
+save_png("special_graphs_comparison.png", function() {
+  par(mfrow = c(2, 3))
 
-plot(complete_g, main = "Complete Graph")
-plot(star_g, main = "Star Graph")
-plot(ring_g, main = "Ring Graph")
-plot(path_g, main = "Path Graph")
-plot(empty_g, main = "Empty Graph")
-plot(bipartite_g, main = "Bipartite Graph")
+  plot(complete_g, main = "Complete Graph")
+  plot(star_g, main = "Star Graph")
+  plot(ring_g, main = "Ring Graph")
+  plot(path_g, main = "Path Graph")
+  plot(empty_g, main = "Empty Graph")
+  plot(bipartite_g, main = "Bipartite Graph")
 
-par(mfrow = c(1, 1))
+  par(mfrow = c(1, 1))
+}, width = 1200, height = 800)
 
 graphs <- list(
   Complete = complete_g,
@@ -86,6 +159,11 @@ comparison <- data.frame(
 )
 
 print(comparison)
+write.csv(
+  comparison,
+  file.path(output_dir, "special_graphs_comparison.csv"),
+  row.names = FALSE
+)
 ################################################################################
 # Special Graphs - Actual GitHub Dataset
 
@@ -104,13 +182,17 @@ path_nodes <- shortest_paths(
 
 real_path <- induced_subgraph(g, path_nodes)
 
-plot(real_path, main = "Actual GitHub Path Graph")
+save_png("actual_github_shortest_path.png", function() {
+  plot(real_path, main = "Actual GitHub Path Graph")
+})
 
 triangle_nodes <- cliques(g, min = 3, max = 3)
 real_complete <- induced_subgraph(
   g, triangle_nodes[[1]]
 )
-plot(real_complete, main = "Actual GitHub Complete Graph")
+save_png("actual_github_triangle.png", function() {
+  plot(real_complete, main = "Actual GitHub Complete Graph")
+})
 ################################################################################
 # Connectivity Analysis
 
@@ -169,10 +251,12 @@ mean(matrix_degree)
 
 all(matrix_degree == node_degree)
 
-image(
-  adj_matrix,
-  main = "GitHub Network Adjacency Matrix"
-)
+save_png("adjacency_matrix_full.png", function() {
+  print(image(
+    adj_matrix,
+    main = "GitHub Network Adjacency Matrix"
+  ))
+})
 
 # Adjacency matrix of the 50 most connected developers
 
@@ -180,10 +264,12 @@ top_nodes <- names(
   sort(node_degree, decreasing = TRUE)
 )[1:50]
 
-image(
-  adj_matrix[top_nodes, top_nodes],
-  main = "Adjacency Matrix of Top 50 Developers"
-)
+save_png("adjacency_matrix_top50.png", function() {
+  print(image(
+    adj_matrix[top_nodes, top_nodes],
+    main = "Adjacency Matrix of Top 50 Developers"
+  ))
+})
 ################################################################################
 # Graph Representation
 
@@ -220,7 +306,86 @@ length(adj_list) == vcount(g)
 all(lengths(adj_list) == node_degree)
 
 # Total adjacency list entries
-sum
+
+adj_list_total_entries <- sum(lengths(adj_list))
+cat("Total adjacency list entries:", adj_list_total_entries, "\n")
+
+dist_0_1 <- as.numeric(distances(g, v = "0", to = "1"))
+adj_nonzero_sum <- sum(adj_matrix)
+
+connectivity_summary <- data.frame(
+  Metric = c(
+    "Is_Simple",
+    "Is_Directed",
+    "Is_Connected",
+    "Is_Bipartite",
+    "Is_Complete",
+    "Is_Empty",
+    "Number_of_Components",
+    "Largest_Component_Nodes",
+    "Smallest_Component_Nodes",
+    "Shortest_Path_0_to_1_Hops",
+    "Average_Path_Length",
+    "Network_Diameter",
+    "Number_of_Bridges",
+    "Number_of_Articulation_Points",
+    "Adjacency_Matrix_Is_Symmetric",
+    "Adjacency_Matrix_Diagonal_Sum",
+    "Adjacency_Matrix_Nonzero_Entries",
+    "Adjacency_Matrix_Implied_Edges",
+    "Adjacency_List_Total_Entries"
+  ),
+  Value = c(
+    as.character(is_simple(g)),
+    as.character(is_directed(g)),
+    as.character(is_connected(g)),
+    as.character(is_bipartite(g)),
+    as.character(edge_density(g) == 1),
+    as.character(ecount(g) == 0),
+    as.character(comp$no),
+    as.character(max(comp$csize)),
+    as.character(min(comp$csize)),
+    as.character(dist_0_1),
+    as.character(avg_path),
+    as.character(network_diameter),
+    as.character(length(network_bridges)),
+    as.character(length(critical_nodes)),
+    as.character(isSymmetric(adj_matrix)),
+    as.character(sum(diag(adj_matrix))),
+    as.character(adj_nonzero_sum),
+    as.character(adj_nonzero_sum / 2),
+    as.character(adj_list_total_entries)
+  ),
+  Unit = c(
+    "logical",
+    "logical",
+    "logical",
+    "logical",
+    "logical",
+    "logical",
+    "components",
+    "nodes",
+    "nodes",
+    "edges",
+    "edges",
+    "edges",
+    "edges",
+    "nodes",
+    "logical",
+    "entries",
+    "entries",
+    "edges",
+    "entries"
+  ),
+  stringsAsFactors = FALSE
+)
+
+write.csv(
+  connectivity_summary,
+  file.path(output_dir, "connectivity_summary.csv"),
+  row.names = FALSE
+)
+
 ################################################################################
 # Quantifying Social Structure
 
@@ -253,14 +418,16 @@ average_clustering <- mean(local_clustering)
 
 average_clustering
 
-hist(
-  local_clustering,
-  breaks = 30,
-  col = "steelblue",
-  main = "Clustering Coefficient Distribution",
-  xlab = "Local Clustering Coefficient",
-  ylab = "Number of Developers"
-)
+save_png("local_clustering_histogram.png", function() {
+  hist(
+    local_clustering,
+    breaks = 30,
+    col = "steelblue",
+    main = "Clustering Coefficient Distribution",
+    xlab = "Local Clustering Coefficient",
+    ylab = "Number of Developers"
+  )
+})
 
 # Number of triangles per developer
 node_triangles <- count_triangles(g)
@@ -272,10 +439,16 @@ total_triangles <- sum(node_triangles) / 3
 
 total_triangles
 
+# Degree Assortativity
+degree_assortativity <- assortativity_degree(g, directed = FALSE)
+
+degree_assortativity
+
 # Social Structure Summary
 
 social_structure <- data.frame(
   Density = network_density,
+  Density_Percent = network_density * 100,
   Global_Clustering = global_clustering,
   Average_Local_Clustering = average_clustering,
   Total_Triangles = total_triangles,
@@ -283,6 +456,12 @@ social_structure <- data.frame(
 )
 
 print(social_structure)
+
+write.csv(
+  social_structure,
+  file.path(output_dir, "social_structure_summary.csv"),
+  row.names = FALSE
+)
 
 
 
@@ -395,49 +574,96 @@ top_eigenvector <- centrality_results[
 
 print(top_eigenvector)
 
+top10_centrality_developers <- rbind(
+  data.frame(Ranked_By = "Degree_Centrality", Rank = 1:10, top_degree),
+  data.frame(Ranked_By = "Betweenness", Rank = 1:10, top_betweenness),
+  data.frame(Ranked_By = "Closeness", Rank = 1:10, top_closeness),
+  data.frame(Ranked_By = "PageRank", Rank = 1:10, top_pagerank),
+  data.frame(Ranked_By = "Eigenvector", Rank = 1:10, top_eigenvector)
+)
+
+write.csv(
+  top10_centrality_developers,
+  file.path(output_dir, "top10_centrality_developers.csv"),
+  row.names = FALSE
+)
+
 ################################################################################
 # Summary Statistics
 
 summary(centrality_results)
 
+centrality_cols <- c(
+  "Degree",
+  "Degree_Centrality",
+  "Betweenness",
+  "Closeness",
+  "PageRank",
+  "Eigenvector"
+)
+
+centrality_summary_stats <- do.call(rbind, lapply(centrality_cols, function(col_name) {
+  vals <- centrality_results[[col_name]]
+  qs <- as.numeric(quantile(vals, probs = c(0, 0.25, 0.5, 0.75, 1), na.rm = TRUE))
+  data.frame(
+    Measure = col_name,
+    Min = qs[1],
+    Q1 = qs[2],
+    Median = qs[3],
+    Mean = mean(vals, na.rm = TRUE),
+    Q3 = qs[4],
+    Max = qs[5],
+    SD = sd(vals, na.rm = TRUE),
+    stringsAsFactors = FALSE
+  )
+}))
+
+write.csv(
+  centrality_summary_stats,
+  file.path(output_dir, "centrality_summary_statistics.csv"),
+  row.names = FALSE
+)
+
 ################################################################################
 # Visualize Centrality Distributions
 
-par(mfrow = c(2, 2))
+save_png("centrality_histograms.png", function() {
+  par(mfrow = c(2, 2))
 
-hist(
-  degree_centrality,
-  breaks = 50,
-  col = "steelblue",
-  main = "Degree Centrality",
-  xlab = "Degree Centrality"
-)
+  hist(
+    degree_centrality,
+    breaks = 50,
+    col = "steelblue",
+    main = "Degree Centrality",
+    xlab = "Degree Centrality"
+  )
 
-hist(
-  betweenness_centrality,
-  breaks = 50,
-  col = "orange",
-  main = "Betweenness Centrality",
-  xlab = "Betweenness"
-)
+  hist(
+    betweenness_centrality,
+    breaks = 50,
+    col = "orange",
+    main = "Betweenness Centrality",
+    xlab = "Betweenness"
+  )
 
-hist(
-  closeness_centrality,
-  breaks = 50,
-  col = "green",
-  main = "Closeness Centrality",
-  xlab = "Closeness"
-)
+  hist(
+    closeness_centrality,
+    breaks = 50,
+    col = "green",
+    main = "Closeness Centrality",
+    xlab = "Closeness"
+  )
 
-hist(
-  pagerank_centrality,
-  breaks = 50,
-  col = "purple",
-  main = "PageRank Centrality",
-  xlab = "PageRank"
-)
+  hist(
+    pagerank_centrality,
+    breaks = 50,
+    col = "purple",
+    main = "PageRank Centrality",
+    xlab = "PageRank"
+  )
 
-par(mfrow = c(1, 1))
+  par(mfrow = c(1, 1))
+}, width = 1200, height = 900)
 
 ################################################################################
 # Compare Centrality Measures
@@ -486,18 +712,28 @@ centrality_correlations <- cor(
 
 print(centrality_correlations)
 
+write.csv(
+  data.frame(
+    Measure = rownames(centrality_correlations),
+    centrality_correlations,
+    row.names = NULL
+  ),
+  file.path(output_dir, "centrality_correlations.csv"),
+  row.names = FALSE
+)
+
 ################################################################################
-# Export Results
+# Export Results into output/
 
 write.csv(
   centrality_results,
-  "GitHub_Centrality_Results.csv",
+  file.path(output_dir, "GitHub_Centrality_Results.csv"),
   row.names = FALSE
 )
 
 write.csv(
   centrality_comparison,
-  "Centrality_Comparison.csv",
+  file.path(output_dir, "Centrality_Comparison.csv"),
   row.names = FALSE
 )
 
@@ -506,6 +742,7 @@ write.csv(
 # TASK 3: COMMUNITY DETECTION - LOUVAIN
 
 # Run Louvain algorithm : fast clustering method that groups network nodes into tightly connected communities by repeatedly moving and merging them to maximize modularity
+set.seed(42)
 louvain_comm <- cluster_louvain(g)
 
 # Number of communities
@@ -517,26 +754,30 @@ community_sizes <- sizes(louvain_comm)
 community_sizes
 
 # Plot 1: Community Size Distribution
-hist(
-  community_sizes,
-  breaks = 30,
-  col = "steelblue",
-  main = "Community Size Distribution",
-  xlab = "Community Size",
-  ylab = "Frequency"
-)
+save_png("louvain_community_sizes.png", function() {
+  hist(
+    community_sizes,
+    breaks = 30,
+    col = "steelblue",
+    main = "Community Size Distribution",
+    xlab = "Community Size",
+    ylab = "Frequency"
+  )
+})
 
 # Plot 2: Top 10 Largest Communities
 
 top10 <- sort(community_sizes, decreasing = TRUE)[1:10]
 
-barplot(
-  top10,
-  col = "darkgreen",
-  main = "Top 10 Largest Communities",
-  xlab = "Community Rank",
-  ylab = "Number of Developers"
-)
+save_png("louvain_top10_communities.png", function() {
+  barplot(
+    top10,
+    col = "darkgreen",
+    main = "Top 10 Largest Communities",
+    xlab = "Community Rank",
+    ylab = "Number of Developers"
+  )
+})
 
 # Modularity score : measures how cleanly a network is divided into communities
 louvain_modularity <- modularity(louvain_comm)
@@ -554,13 +795,15 @@ head(community_results)
 ################################################################################
 # Community Visualization
 
-plot(
-  louvain_comm,
-  g,
-  vertex.size = 3,
-  vertex.label = NA,
-  main = "GitHub Network Communities (Louvain)"
-)
+save_png("louvain_full_network.png", function() {
+  plot(
+    louvain_comm,
+    g,
+    vertex.size = 3,
+    vertex.label = NA,
+    main = "GitHub Network Communities (Louvain)"
+  )
+}, width = 1200, height = 900)
 
 # Collapsed View
 
@@ -575,13 +818,15 @@ comm_colors <- c("darkred", "blue", "forestgreen", "darkorange", "purple",
                  "gold", "cyan3", "darkmagenta", "brown", "deeppink")
 
 # Plot one circle per community
-plot(
-  g_comm_top,
-  vertex.size = sizes(louvain_comm)[top10] / 100,
-  vertex.color = comm_colors,
-  vertex.label = paste("Community", top10),
-  main = "Top 10 Communities (Collapsed View)"
-)
+save_png("louvain_collapsed_network.png", function() {
+  plot(
+    g_comm_top,
+    vertex.size = sizes(louvain_comm)[top10] / 100,
+    vertex.color = comm_colors,
+    vertex.label = paste("Community", top10),
+    main = "Top 10 Communities (Collapsed View)"
+  )
+}, width = 1000, height = 800)
 
 ################################################################################
 # Community Summary
@@ -590,21 +835,65 @@ community_summary <- data.frame(
   Number_of_Communities = num_communities,
   Modularity = louvain_modularity,
   Largest_Community = max(community_sizes),
-  Smallest_Community = min(community_sizes)
+  Smallest_Community = min(community_sizes),
+  Mean_Community_Size = mean(as.numeric(community_sizes)),
+  Median_Community_Size = median(as.numeric(community_sizes))
 )
 
 print(community_summary)
 
-################################################################################
-# Export Results
-
-write.csv(
-  community_results,
-  "GitHub_Community_Detection.csv",
-  row.names = FALSE
-)
 write.csv(
   community_summary,
-  "GitHub_Community_Detection_summary.csv",
+  file.path(output_dir, "community_modularity_summary.csv"),
   row.names = FALSE
 )
+
+write.csv(
+  data.frame(
+    Community_ID = names(community_sizes),
+    Developer_Count = as.integer(community_sizes)
+  ),
+  file.path(output_dir, "louvain_community_sizes.csv"),
+  row.names = FALSE
+)
+
+################################################################################
+# Export Results
+# Note: Do NOT overwrite or re-export GitHub_Community_Detection.csv or
+# GitHub_Community_Detection_summary.csv in the project root so downstream
+# files that depend on those community IDs remain consistent.
+
+console_report <- capture.output({
+  cat("=== GitHub Social Network Analysis Summary ===\n\n")
+  cat("--- Network & Degree Summary ---\n")
+  print(network_degree_summary, row.names = FALSE)
+  cat("\n--- Special Graphs Theoretical Comparison ---\n")
+  print(comparison, row.names = FALSE)
+  cat("\n--- Connectivity & Representation Summary ---\n")
+  print(connectivity_summary, row.names = FALSE)
+  cat("\nShortest path (0 -> 1) nodes:\n")
+  print(as_ids(path_nodes))
+  cat("\n--- Social Structure Summary ---\n")
+  print(social_structure, row.names = FALSE)
+  cat("\n--- Centrality Summary Statistics ---\n")
+  print(centrality_summary_stats, row.names = FALSE)
+  cat("\n--- Centrality Comparison (Max & Mean) ---\n")
+  print(centrality_comparison, row.names = FALSE)
+  cat("\n--- Centrality Correlations ---\n")
+  print(centrality_correlations)
+  cat("\n--- Top 10 Developers by Degree Centrality ---\n")
+  print(top_degree, row.names = FALSE)
+  cat("\n--- Top 10 Developers by Betweenness ---\n")
+  print(top_betweenness, row.names = FALSE)
+  cat("\n--- Top 10 Developers by Closeness ---\n")
+  print(top_closeness, row.names = FALSE)
+  cat("\n--- Top 10 Developers by PageRank ---\n")
+  print(top_pagerank, row.names = FALSE)
+  cat("\n--- Top 10 Developers by Eigenvector ---\n")
+  print(top_eigenvector, row.names = FALSE)
+  cat("\n--- Louvain Community & Modularity Summary ---\n")
+  print(community_summary, row.names = FALSE)
+})
+
+writeLines(console_report, file.path(output_dir, "analysis_console_summary.txt"))
+cat("Analysis complete. Outputs saved in:", normalizePath(output_dir, mustWork = FALSE), "\n")

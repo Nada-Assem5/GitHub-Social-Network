@@ -1,0 +1,11 @@
+Model,Metric,Before SNA,After SNA,Δ (After-Before),Δ %,Folds improved,p-value
+Logistic Regression,Accuracy,0.8084,0.8094,0.0011,0.1313,4,0.0933
+Logistic Regression,Precision,0.6066,0.6085,0.0019,0.3155,4,0.1058
+Logistic Regression,Recall,0.7346,0.7356,0.001,0.1398,3,0.5871
+Logistic Regression,F1,0.6645,0.666,0.0016,0.235,4,0.1426
+Logistic Regression,ROC-AUC,0.8525,0.8532,0.0008,0.0899,4,0.2732
+Random Forest,Accuracy,0.8607,0.8605,-0.0002,-0.0247,1,0.6702
+Random Forest,Precision,0.8005,0.8018,0.0013,0.1576,3,0.4759
+Random Forest,Recall,0.6136,0.611,-0.0026,-0.4182,2,0.4704
+Random Forest,F1,0.6947,0.6935,-0.0012,-0.1766,2,0.5167
+Random Forest,ROC-AUC,0.8914,0.8965,0.005,0.5645,5,0.0054

@@ -1,0 +1,219 @@
+=== GitHub Social Network Analysis Summary ===
+
+--- Network & Degree Summary ---
+        Metric            Value           Unit
+   Total_Nodes            37700          nodes
+   Total_Edges           289003          edges
+   Is_Directed            FALSE        logical
+  Is_Connected             TRUE        logical
+    Min_Degree                1 edges_per_node
+     Q1_Degree                2 edges_per_node
+ Median_Degree                6 edges_per_node
+   Mean_Degree  15.331724137931 edges_per_node
+     Q3_Degree               13 edges_per_node
+    Max_Degree             9458 edges_per_node
+     SD_Degree 80.7881022071514 edges_per_node
+
+--- Special Graphs Theoretical Comparison ---
+     Graph Nodes Edges Average_Degree   Density Connected
+  Complete     6    15       5.000000 1.0000000      TRUE
+      Star     6     5       1.666667 0.3333333      TRUE
+      Ring     6     6       2.000000 0.4000000      TRUE
+      Path     6     5       1.666667 0.3333333      TRUE
+     Empty     6     0       0.000000 0.0000000     FALSE
+ Bipartite     6     9       3.000000 0.6000000      TRUE
+
+--- Connectivity & Representation Summary ---
+                           Metric            Value       Unit
+                        Is_Simple             TRUE    logical
+                      Is_Directed            FALSE    logical
+                     Is_Connected             TRUE    logical
+                     Is_Bipartite            FALSE    logical
+                      Is_Complete            FALSE    logical
+                         Is_Empty            FALSE    logical
+             Number_of_Components                1 components
+          Largest_Component_Nodes            37700      nodes
+         Smallest_Component_Nodes            37700      nodes
+        Shortest_Path_0_to_1_Hops                4      edges
+              Average_Path_Length 3.24640900563538      edges
+                 Network_Diameter               11      edges
+                Number_of_Bridges             5241      edges
+    Number_of_Articulation_Points             3188      nodes
+    Adjacency_Matrix_Is_Symmetric             TRUE    logical
+    Adjacency_Matrix_Diagonal_Sum                0    entries
+ Adjacency_Matrix_Nonzero_Entries           578006    entries
+   Adjacency_Matrix_Implied_Edges           289003      edges
+     Adjacency_List_Total_Entries           578006    entries
+
+Shortest path (0 -> 1) nodes:
+[1] "0"     "23977" "27803" "2370"  "1"    
+
+--- Social Structure Summary ---
+      Density Density_Percent Global_Clustering Average_Local_Clustering
+ 0.0004066878      0.04066878        0.01235719                 0.167537
+ Total_Triangles Degree_Assortativity
+          523810          -0.07521713
+
+--- Centrality Summary Statistics ---
+           Measure          Min           Q1       Median         Mean
+            Degree 1.000000e+00 2.000000e+00 6.000000e+00 1.533172e+01
+ Degree_Centrality 2.652590e-05 5.305181e-05 1.591554e-04 4.066878e-04
+       Betweenness 0.000000e+00 4.495294e-08 1.529295e-06 5.958961e-05
+         Closeness 1.413886e-01 2.841406e-01 3.112597e-01 3.136672e-01
+          PageRank 5.039641e-06 8.053300e-06 1.296129e-05 2.652520e-05
+       Eigenvector 9.961386e-12 4.697551e-04 3.046169e-03 6.668719e-03
+           Q3          Max           SD
+ 1.300000e+01 9.458000e+03 8.078810e+01
+ 3.448367e-04 2.508820e-01 2.142977e-03
+ 1.728025e-05 2.695993e-01 1.949918e-03
+ 3.469486e-01 5.230814e-01 4.080621e-02
+ 2.342913e-05 1.686019e-02 1.323787e-04
+ 8.957662e-03 1.000000e+00 1.284467e-02
+
+--- Centrality Comparison (Max & Mean) ---
+     Measure    Maximum         Mean
+      Degree 0.25088199 4.066878e-04
+ Betweenness 0.26959927 5.958961e-05
+   Closeness 0.52308141 3.136672e-01
+    PageRank 0.01686019 2.652520e-05
+ Eigenvector 1.00000000 6.668719e-03
+
+--- Centrality Correlations ---
+                  Degree_Centrality Betweenness  Closeness  PageRank
+Degree_Centrality         1.0000000  0.88843610 0.22290756 0.9954452
+Betweenness               0.8884361  1.00000000 0.07498624 0.9157435
+Closeness                 0.2229076  0.07498624 1.00000000 0.1949152
+PageRank                  0.9954452  0.91574352 0.19491519 1.0000000
+Eigenvector               0.8577060  0.65447909 0.58326859 0.8257781
+                  Eigenvector
+Degree_Centrality   0.8577060
+Betweenness         0.6544791
+Closeness           0.5832686
+PageRank            0.8257781
+Eigenvector         1.0000000
+
+--- Top 10 Developers by Degree Centrality ---
+ Developer Degree Degree_Centrality Betweenness Closeness    PageRank
+     31890   9458        0.25088199  0.26959927 0.5177865 0.016860192
+     27803   7085        0.18793602  0.24054142 0.5230814 0.011494044
+     35773   3324        0.08817210  0.04340813 0.4503416 0.005057246
+     19222   2958        0.07846362  0.05532275 0.4663236 0.004727370
+     13638   2468        0.06546593  0.03533749 0.4474606 0.003926921
+     36652   2343        0.06215019  0.03084031 0.4395975 0.003867912
+     18163   1924        0.05103584  0.02579916 0.4048432 0.003450737
+      9051   1797        0.04766705  0.01750969 0.4103784 0.002804180
+     35008   1571        0.04167219  0.01527742 0.4249642 0.002400915
+     10001   1568        0.04159262  0.02761167 0.4422533 0.002704044
+ Eigenvector
+   1.0000000
+   0.8475490
+   0.4542446
+   0.4182121
+   0.3356555
+   0.2688750
+   0.1552132
+   0.2326279
+   0.2285186
+   0.1974803
+
+--- Top 10 Developers by Betweenness ---
+ Developer Degree Degree_Centrality Betweenness Closeness    PageRank
+     31890   9458        0.25088199  0.26959927 0.5177865 0.016860192
+     27803   7085        0.18793602  0.24054142 0.5230814 0.011494044
+     19222   2958        0.07846362  0.05532275 0.4663236 0.004727370
+     35773   3324        0.08817210  0.04340813 0.4503416 0.005057246
+     13638   2468        0.06546593  0.03533749 0.4474606 0.003926921
+     36652   2343        0.06215019  0.03084031 0.4395975 0.003867912
+     10001   1568        0.04159262  0.02761167 0.4422533 0.002704044
+     18163   1924        0.05103584  0.02579916 0.4048432 0.003450737
+     33671   1347        0.03573039  0.02126058 0.4130718 0.002219374
+     19253   1404        0.03724237  0.02031526 0.4473331 0.002126344
+ Eigenvector
+   1.0000000
+   0.8475490
+   0.4182121
+   0.4542446
+   0.3356555
+   0.2688750
+   0.1974803
+   0.1552132
+   0.1194193
+   0.2195127
+
+--- Top 10 Developers by Closeness ---
+ Developer Degree Degree_Centrality Betweenness Closeness    PageRank
+     27803   7085        0.18793602 0.240541422 0.5230814 0.011494044
+     31890   9458        0.25088199 0.269599268 0.5177865 0.016860192
+     19222   2958        0.07846362 0.055322748 0.4663236 0.004727370
+     35773   3324        0.08817210 0.043408133 0.4503416 0.005057246
+     13638   2468        0.06546593 0.035337494 0.4474606 0.003926921
+     19253   1404        0.03724237 0.020315262 0.4473331 0.002126344
+     36628   1507        0.03997454 0.018890308 0.4429861 0.002281741
+     10001   1568        0.04159262 0.027611668 0.4422533 0.002704044
+     36652   2343        0.06215019 0.030840307 0.4395975 0.003867912
+     22881    905        0.02400594 0.009039167 0.4317339 0.001323409
+ Eigenvector
+   0.8475490
+   1.0000000
+   0.4182121
+   0.4542446
+   0.3356555
+   0.2195127
+   0.2463503
+   0.1974803
+   0.2688750
+   0.1796033
+
+--- Top 10 Developers by PageRank ---
+ Developer Degree Degree_Centrality Betweenness Closeness    PageRank
+     31890   9458        0.25088199  0.26959927 0.5177865 0.016860192
+     27803   7085        0.18793602  0.24054142 0.5230814 0.011494044
+     35773   3324        0.08817210  0.04340813 0.4503416 0.005057246
+     19222   2958        0.07846362  0.05532275 0.4663236 0.004727370
+     13638   2468        0.06546593  0.03533749 0.4474606 0.003926921
+     36652   2343        0.06215019  0.03084031 0.4395975 0.003867912
+     18163   1924        0.05103584  0.02579916 0.4048432 0.003450737
+      9051   1797        0.04766705  0.01750969 0.4103784 0.002804180
+     10001   1568        0.04159262  0.02761167 0.4422533 0.002704044
+     35008   1571        0.04167219  0.01527742 0.4249642 0.002400915
+ Eigenvector
+   1.0000000
+   0.8475490
+   0.4542446
+   0.4182121
+   0.3356555
+   0.2688750
+   0.1552132
+   0.2326279
+   0.1974803
+   0.2285186
+
+--- Top 10 Developers by Eigenvector ---
+ Developer Degree Degree_Centrality Betweenness Closeness    PageRank
+     31890   9458        0.25088199 0.269599268 0.5177865 0.016860192
+     27803   7085        0.18793602 0.240541422 0.5230814 0.011494044
+     35773   3324        0.08817210 0.043408133 0.4503416 0.005057246
+     19222   2958        0.07846362 0.055322748 0.4663236 0.004727370
+     13638   2468        0.06546593 0.035337494 0.4474606 0.003926921
+     36652   2343        0.06215019 0.030840307 0.4395975 0.003867912
+      7027   1485        0.03939097 0.010199934 0.4234273 0.002112299
+     36628   1507        0.03997454 0.018890308 0.4429861 0.002281741
+      9051   1797        0.04766705 0.017509688 0.4103784 0.002804180
+      3712   1264        0.03352874 0.007115313 0.4069892 0.001746078
+ Eigenvector
+   1.0000000
+   0.8475490
+   0.4542446
+   0.4182121
+   0.3356555
+   0.2688750
+   0.2493819
+   0.2463503
+   0.2326279
+   0.2286318
+
+--- Louvain Community & Modularity Summary ---
+ Number_of_Communities Modularity Largest_Community Smallest_Community
+                    28  0.4554577              7673                  3
+ Mean_Community_Size Median_Community_Size
+            1346.429                    25
